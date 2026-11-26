@@ -1,2 +1,2 @@
-# Pokemon-Strategy-Game
-Computer Programming III Final Project – Pokemon Strategy Game in C
+# PokemonGame
+Computer Programming III Final Project – Pokemon Game in C
