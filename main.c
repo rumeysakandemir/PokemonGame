@@ -127,16 +127,167 @@ void initializeMoves(Type Types[18], Move **movesOut, int *countOut)
     *countOut = moveCount;
 }
 
+void initializePokemons(Type Types[18], Move *Moves, int moveCount,
+                        Pokemon **pokemonsOut, int *countOut)
+{
+
+    if (moveCount < 4)
+    {
+        printf("Not enough moves\n");
+        free(Moves);
+        exit(1);
+    }
+
+    FILE *file;
+    file = fopen("pokemon.txt", "r");
+    if (file == NULL)
+    {
+        printf("File could not be opened\n");
+        free(Moves);
+        exit(1);
+    }
+    Pokemon *Pokemons = NULL;
+    int pokemonCount = 0;
+    char line[200];
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        pokemonCount++;
+    }
+
+    Pokemons = malloc(pokemonCount * sizeof(Pokemon));
+    if (Pokemons == NULL)
+    {
+        printf("Memory could not be allocated\n");
+        fclose(file);
+        free(Moves);
+        exit(1);
+    }
+
+    rewind(file);
+
+    char type1Name[50];
+    char type2Name[50];
+    for (int i = 0; i < pokemonCount; i++)
+    {
+        if (fscanf(file, "%49s %49s %49s %d %d %d %d %d %d",
+                   Pokemons[i].name, type1Name, type2Name,
+                   &Pokemons[i].maxHP, &Pokemons[i].attack,
+                   &Pokemons[i].defense, &Pokemons[i].spAtk,
+                   &Pokemons[i].spDef, &Pokemons[i].speed) != 9)
+        {
+            printf("Error reading Pokemon\n");
+            fclose(file);
+            free(Pokemons);
+            free(Moves);
+            exit(1);
+        }
+        Pokemons[i].currentHP = Pokemons[i].maxHP;
+        int found = 0;
+        for (int j = 0; j < 18; j++)
+        {
+            if (strcmp(type1Name, Types[j].name) == 0)
+            {
+                Pokemons[i].types[0] = Types[j];
+                found = 1;
+                break;
+            }
+        }
+        if (found == 0)
+        {
+            printf("First type not found\n");
+            fclose(file);
+            free(Pokemons);
+            free(Moves);
+            exit(1);
+        }
+        if (strcmp(type2Name, "-") == 0)
+        {
+            strcpy(Pokemons[i].types[1].name, "None");
+            for (int j = 0; j < 18; j++)
+            {
+                strcpy(Pokemons[i].types[1].effects[j].atkName, "None");
+                strcpy(Pokemons[i].types[1].effects[j].defName, Types[j].name);
+                Pokemons[i].types[1].effects[j].multiplier = 1.0;
+            }
+
+            strcpy(Pokemons[i].types[1].effects[18].atkName, "None");
+            strcpy(Pokemons[i].types[1].effects[18].defName, "None");
+            Pokemons[i].types[1].effects[18].multiplier = 1.0;
+        }
+        else
+        {
+            int found2 = 0;
+
+            for (int j = 0; j < 18; j++)
+            {
+                if (strcmp(type2Name, Types[j].name) == 0)
+                {
+                    Pokemons[i].types[1] = Types[j];
+                    found2 = 1;
+                    break;
+                }
+            }
+
+            if (found2 == 0)
+            {
+                printf("Second type not found\n");
+                fclose(file);
+                free(Pokemons);
+                free(Moves);
+                exit(1);
+            }
+        }
+        int selected[4];
+        for (int k = 0; k < 4; k++)
+        {
+            int random = rand() % moveCount;
+            int duplicate = 0;
+            for (int j = 0; j < k; j++)
+            {
+                if (selected[j] == random)
+                {
+                    duplicate = 1;
+                    break;
+                }
+            }
+            if (duplicate == 1)
+            {
+                k--;
+                continue;
+            }
+            selected[k] = random;
+            Pokemons[i].moves[k] = Moves[random];
+        }
+    }
+    
+
+    
+    fclose(file);
+    *pokemonsOut = Pokemons;
+    *countOut = pokemonCount;
+}
+
 int main()
 {
 
     Type Types[18];
     Move *Moves = NULL;
     int moveCount = 0;
+    Pokemon *Pokemons = NULL;
+    int pokemonCount = 0;
     initializeTypes(Types);
     initializeMoves(Types, &Moves, &moveCount);
-
-
+    initializePokemons(Types, Moves, moveCount, &Pokemons, &pokemonCount);
+    for (int k = 0; k < 4; k++)
+    {
+        printf("Move %d: %s\n", k + 1, Pokemons[0].moves[k].name);
+    }
+    printf("Pokemon count: %d\n", pokemonCount);
+    printf("Name: %s\n", Pokemons[0].name);
+    printf("Type 1: %s\n", Pokemons[0].types[0].name);
+    printf("Type 2: %s\n", Pokemons[0].types[1].name);
+    printf("HP: %d\n", Pokemons[0].currentHP);
+    free(Pokemons);
     free(Moves);
     return 0;
 }
