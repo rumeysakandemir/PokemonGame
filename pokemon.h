@@ -72,5 +72,6 @@ int calculateDistance(Position p1, Position p2);
 void printBoard(Player *Player1, Player *Player2);
 void applyDamage(Player *attacker, Player *defender, Move *move);
 void playRound(Player *Player1, Player *Player2, RoundLog *log);
+void game(Player *Player1, Player *Player2);
 
 #endif 

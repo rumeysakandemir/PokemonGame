@@ -129,12 +129,15 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
     printBoard(Player1, Player2);
     int choice1, choice2, move1, move2, change1, change2;
     Position target1, target2;
-    int alive1=0, alive2=0;
-    for(int i=0;i<6;i++){
-        if(Player1->Pokemons[i].currentHP>0){
+    int alive1 = 0, alive2 = 0;
+    for (int i = 0; i < 6; i++)
+    {
+        if (Player1->Pokemons[i].currentHP > 0)
+        {
             alive1++;
         }
-        if(Player2->Pokemons[i].currentHP>0){
+        if (Player2->Pokemons[i].currentHP > 0)
+        {
             alive2++;
         }
     }
@@ -146,7 +149,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
     printf("3. Move\n");
     printf("Enter your choice: ");
     scanf("%d", &choice1);
-    while (choice1 < 1 || choice1 > 3 || (choice1==2 && alive1<=1))
+    while (choice1 < 1 || choice1 > 3 || (choice1 == 2 && alive1 <= 1))
     {
         printf("Invalid choice. Try again: ");
         scanf("%d", &choice1);
@@ -159,7 +162,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
     printf("3. Move\n");
     printf("Enter your choice: ");
     scanf("%d", &choice2);
-    while (choice2 < 1 || choice2 > 3 || (choice2==2 && alive2<=1))
+    while (choice2 < 1 || choice2 > 3 || (choice2 == 2 && alive2 <= 1))
     {
         printf("Invalid choice. Try again: ");
         scanf("%d", &choice2);
@@ -452,4 +455,50 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
                 Player2->position.x,
                 Player2->position.y);
     }
+}
+
+void game(Player *Player1, Player *Player2)
+{
+    RoundLog *history = NULL;
+    int roundCount = 0;
+    int alive1 = 6, alive2 = 6;
+
+    while (alive1 > 0 && alive2 > 0)
+    {
+        RoundLog *temp = realloc(history, (roundCount + 1) * sizeof(RoundLog));
+        if (temp == NULL)
+        {
+            printf("Memory could not be allocated\n");
+            free(history);
+            return;
+        }
+        else
+        {
+            history = temp;
+        }
+        history[roundCount].roundNumber=roundCount+1;
+        playRound(Player1, Player2, &history[roundCount]);
+        roundCount++;
+        alive1=0, alive2=0;
+        for(int i=0; i<6; i++){
+            if(Player1->Pokemons[i].currentHP>0){
+                alive1++;
+            }
+            if(Player2->Pokemons[i].currentHP>0){
+                alive2++;
+            }
+        }
+    }
+
+    if(alive1==0){
+        printf("Winner: %s\n", Player2->name);
+    }
+    else{
+        printf("Winner: %s\n", Player1->name);
+    }
+
+    for(int i=0;i<roundCount;i++){
+        printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
+    }
+    free(history);
 }
