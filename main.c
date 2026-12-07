@@ -346,9 +346,11 @@ int main()
     int moveCount = 0;
     Pokemon *Pokemons = NULL;
     int pokemonCount = 0;
-    initialize(Types, &Moves, &moveCount,&Pokemons, &pokemonCount, &Player1, &Player2);
-    printBoard(&Player1, &Player2);
-    
+    initialize(Types, &Moves, &moveCount,&Pokemons, &pokemonCount, &Player1, &Player2);  
+    RoundLog log;
+    log.roundNumber=1;
+    playRound(&Player1, &Player2, &log);
+    printf("\nRound %d: %s\n", log.roundNumber, log.summary);
     free(Pokemons);
     free(Moves);
     return 0;
