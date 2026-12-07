@@ -26,7 +26,7 @@ typedef struct Move{
     char name[50];
     Type type;
     Category category;
-    int power;
+    float power;
     int range;
 }Move;
 
@@ -68,5 +68,7 @@ typedef struct RoundLog
     char summary[200];
 }RoundLog;
 
+int calculateDistance(Position p1, Position p2);
+void printBoard(Player *Player1, Player *Player2);
 
 #endif 

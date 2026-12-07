@@ -347,6 +347,8 @@ int main()
     Pokemon *Pokemons = NULL;
     int pokemonCount = 0;
     initialize(Types, &Moves, &moveCount,&Pokemons, &pokemonCount, &Player1, &Player2);
+    printBoard(&Player1, &Player2);
+    
     free(Pokemons);
     free(Moves);
     return 0;
