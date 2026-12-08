@@ -335,6 +335,13 @@ void initialize(Type Types[18], Move **Moves, int *moveCount,
     Player2->currentIndex = 1;
 }
 
+void freeMemory(Move *Moves, Pokemon *Pokemons){
+
+    free(Moves);
+    free(Pokemons);
+
+}
+
 int main()
 {
 
@@ -348,7 +355,6 @@ int main()
     int pokemonCount = 0;
     initialize(Types, &Moves, &moveCount,&Pokemons, &pokemonCount, &Player1, &Player2);  
     game(&Player1, &Player2);
-    free(Pokemons);
-    free(Moves);
+    freeMemory(Moves,Pokemons);
     return 0;
 }
