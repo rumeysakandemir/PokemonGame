@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "pokemon.h"
+#include <time.h>
 
 void initializeTypes(Type Types[18])
 {
@@ -347,7 +348,7 @@ int main()
 
     Player Player1;
     Player Player2;
-
+    srand(time(NULL));
     Type Types[18];
     Move *Moves = NULL;
     int moveCount = 0;

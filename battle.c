@@ -77,7 +77,7 @@ void applyDamage(Player *attacker, Player *defender, Move *move)
     distance = calculateDistance(attacker->position, defender->position);
     if (move->range < distance)
     {
-        printf("%s is out of range!\n", move->name);
+        printf("%s is out of range! (distance %d, range %d)\n", move->name, distance, move->range);
         return;
     }
     else
@@ -199,7 +199,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
         printf("Choouse a Pokemon: \n");
         for (int i = 0; i < 6; i++)
         {
-            if (Player1->Pokemons[i].currentHP > 0)
+            if(Player1->Pokemons[i].currentHP>0 && i!=Player1->currentIndex-1)
             {
                 printf("Pokemon's information: %d %s %d\n", i + 1,
                        Player1->Pokemons[i].name, Player1->Pokemons[i].currentHP);
@@ -261,7 +261,7 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log)
         printf("Choouse a Pokemon: \n");
         for (int i = 0; i < 6; i++)
         {
-            if (Player2->Pokemons[i].currentHP > 0)
+            if(Player2->Pokemons[i].currentHP>0 && i!=Player2->currentIndex-1)
             {
                 printf("Pokemon's information: %d %s %d\n", i + 1,
                        Player2->Pokemons[i].name, Player2->Pokemons[i].currentHP);
@@ -476,28 +476,34 @@ void game(Player *Player1, Player *Player2)
         {
             history = temp;
         }
-        history[roundCount].roundNumber=roundCount+1;
+        history[roundCount].roundNumber = roundCount + 1;
         playRound(Player1, Player2, &history[roundCount]);
         roundCount++;
-        alive1=0, alive2=0;
-        for(int i=0; i<6; i++){
-            if(Player1->Pokemons[i].currentHP>0){
+        alive1 = 0, alive2 = 0;
+        for (int i = 0; i < 6; i++)
+        {
+            if (Player1->Pokemons[i].currentHP > 0)
+            {
                 alive1++;
             }
-            if(Player2->Pokemons[i].currentHP>0){
+            if (Player2->Pokemons[i].currentHP > 0)
+            {
                 alive2++;
             }
         }
     }
 
-    if(alive1==0){
+    if (alive1 == 0)
+    {
         printf("Winner: %s\n", Player2->name);
     }
-    else{
+    else
+    {
         printf("Winner: %s\n", Player1->name);
     }
 
-    for(int i=0;i<roundCount;i++){
+    for (int i = 0; i < roundCount; i++)
+    {
         printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
     }
     free(history);
